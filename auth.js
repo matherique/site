@@ -8,7 +8,7 @@ export default (app) => {
 	opts.jwtFromRequest = ExtractJwt.fromAuthHeaderAsBearerToken();
 
 	const strategy = new Strategy(opts, (payload, done) => {
-		Admin.findById(payload.ADMIN_ID)
+		Admin.findByPk(payload.ADMIN_ID)
 			.then((user) => {
 				if (user) {
 					return done(null, {
@@ -25,6 +25,6 @@ export default (app) => {
 
 	return {
 		initialize: () => passport.initialize(),
-		authenticate: () => passport.authenticate('jwt', app.config.jwtSecret),
+		authenticate: () => passport.authenticate('jwt', { session: false }),
 	};
 };

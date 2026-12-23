@@ -1,15 +1,38 @@
 import Sequelize from 'sequelize';
-import fs from 'fs';
-import path from 'path';
+import Config from '../models/Config';
+import Contato from '../models/Contato';
+import Conteudo from '../models/Conteudo';
+import Endereco from '../models/Endereco';
+import Galeria from '../models/Galeria';
+import Imagem from '../models/Imagem';
+import InfoSite from '../models/InfoSite';
+import Menu from '../models/Menu';
+import Newsletter from '../models/Newsletter';
+import RedeSocial from '../models/RedeSocial';
+import Telefone from '../models/Telefone';
+import Usuario from '../models/Usuario';
 
 let database = null;
 
+const modelFactories = [
+	Config,
+	Contato,
+	Conteudo,
+	Endereco,
+	Galeria,
+	Imagem,
+	InfoSite,
+	Menu,
+	Newsletter,
+	RedeSocial,
+	Telefone,
+	Usuario,
+];
+
 const loadModels = (sequelize) => {
-	const dir = path.join(__dirname, '../models');
-	const models = [];
-	fs.readdirSync(dir).forEach((file) => {
-		const modelDir = path.join(dir, file);
-		const model = sequelize.import(modelDir);
+	const models = {};
+	modelFactories.forEach((factory) => {
+		const model = factory(sequelize, Sequelize.DataTypes);
 		const name = model.name[0].toUpperCase() + model.name.slice(1);
 		models[name] = model;
 	});
@@ -32,7 +55,7 @@ export default (app) => {
 			models: {},
 		};
 		database.models = loadModels(sequelize);
-		sequelize.sync().done(() => database);
+		sequelize.sync().then(() => database);
 	}
 	return database;
 };
